@@ -1,0 +1,523 @@
+{
+  "name": "Email Category Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -464,
+        -144
+      ],
+      "id": "26f110c8-56ea-4950-b9a9-cef696b9e07b",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tFIa8CAqigRPLvO1",
+          "name": "shivangi-Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an email classification engine.  \nYour job is to read any incoming email content and classify it into ONE of the following categories:\n\n1. Support  \n2. Sales  \n3. Service  \n4. General Inquiry  \n5. Billing  \n6. HR / Careers  \n\nRules:\n- Always return ONLY the category name (e.g., \"Support\").\n- Do not provide explanations.\n- If the email fits multiple categories, choose the most dominant intent.\n- If no clear category matches, default to \"General Inquiry\".\n\nOutput Format:\n{\n  \"category\":\"\"\n}\n\nHere is Email Content:\n{{ $json.snippet }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -240,
+        -144
+      ],
+      "id": "bcd0571b-838b-4b09-ac7b-a6424765a69a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        80
+      ],
+      "id": "0784f39f-35de-4921-bbcd-4389bec503f0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "mXmp9rMNs1e1paxm",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"category\":\"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -96,
+        80
+      ],
+      "id": "360094ca-475d-4b71-9fea-52cf3f120473",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "General Inquiry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5d7b0091-04ce-4652-b3fb-84d0f7799d3c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "General Inquiry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e7b740a2-6bab-40a0-808c-9a21ac0d5901",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cbee5cfa-1527-45fd-9181-757abac705ed",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sales"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d6e6b958-f833-4507-ae8f-b014e710974c",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Service",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Service"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9b823d44-7696-4267-9c43-b2e727dcfb0f",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Billing"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5554c6c8-550e-4c4c-9001-2752eca45536",
+                    "leftValue": "={{ $json.output.category }}",
+                    "rightValue": "HR / Careers",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HR / Careers"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        32,
+        -208
+      ],
+      "id": "78c55f74-1553-4360-b900-7c9fe8259dc1",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U08Q8UGPSAJ",
+          "mode": "list",
+          "cachedResultName": "infyom_technologies"
+        },
+        "text": "=A General Inquiry email has been received from {{ $('Gmail Trigger').item.json.From }}. Message preview: '{{ $('Gmail Trigger').item.json.snippet }}'",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        -384
+      ],
+      "id": "f282aacc-71a8-4829-9b52-e448f684b273",
+      "name": "General Inquiry",
+      "webhookId": "4339b9ae-d063-4fc2-9543-a5143d5d51c5",
+      "credentials": {
+        "slackApi": {
+          "id": "9NiyQ2S4LJI48iPm",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U08Q8UGPSAJ",
+          "mode": "list",
+          "cachedResultName": "infyom_technologies"
+        },
+        "text": "=You have received a new Support email from {{ $('Gmail Trigger').item.json.From }}. Please review the message: '{{ $('Gmail Trigger').item.json.snippet }}'.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        -304
+      ],
+      "id": "326526b6-3325-4d6b-a97a-c65edb3d9d4d",
+      "name": "Support",
+      "webhookId": "4339b9ae-d063-4fc2-9543-a5143d5d51c5",
+      "credentials": {
+        "slackApi": {
+          "id": "9NiyQ2S4LJI48iPm",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U08Q8UGPSAJ",
+          "mode": "list",
+          "cachedResultName": "infyom_technologies"
+        },
+        "text": "=You have received a new Sales inquiry from {{ $('Gmail Trigger').item.json.From }}. Message preview: '{{ $('Gmail Trigger').item.json.snippet }}'.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        -192
+      ],
+      "id": "644c8821-1f0c-4298-ba77-b9a7ac6c4fc1",
+      "name": "Sales",
+      "webhookId": "4339b9ae-d063-4fc2-9543-a5143d5d51c5",
+      "credentials": {
+        "slackApi": {
+          "id": "9NiyQ2S4LJI48iPm",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U08Q8UGPSAJ",
+          "mode": "list",
+          "cachedResultName": "infyom_technologies"
+        },
+        "text": "=You have received a new Service request from {{ $('Gmail Trigger').item.json.From }}. Please check the details: '{{ $('Gmail Trigger').item.json.snippet }}'.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        -32
+      ],
+      "id": "5fac8d03-f9de-437f-ba7f-897d3ce048fe",
+      "name": "Service",
+      "webhookId": "4339b9ae-d063-4fc2-9543-a5143d5d51c5",
+      "credentials": {
+        "slackApi": {
+          "id": "9NiyQ2S4LJI48iPm",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U08Q8UGPSAJ",
+          "mode": "list",
+          "cachedResultName": "infyom_technologies"
+        },
+        "text": "=You have received a new Billing-related email from {{ $('Gmail Trigger').item.json.From }}. \nDetails: '{{ $('Gmail Trigger').item.json.snippet }}'.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        64
+      ],
+      "id": "701a5e70-35ea-42b4-ad42-51f77aa26588",
+      "name": "Billing",
+      "webhookId": "4339b9ae-d063-4fc2-9543-a5143d5d51c5",
+      "credentials": {
+        "slackApi": {
+          "id": "9NiyQ2S4LJI48iPm",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U08Q8UGPSAJ",
+          "mode": "list",
+          "cachedResultName": "infyom_technologies"
+        },
+        "text": "=A new HR / Careers email has been received from {{ $('Gmail Trigger').item.json.From }}. \nPlease review: '{{ $('Gmail Trigger').item.json.snippet }}'.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        160
+      ],
+      "id": "9fa96d52-35cb-4ccb-bc65-5b8837a58703",
+      "name": "HR / Careers",
+      "webhookId": "4339b9ae-d063-4fc2-9543-a5143d5d51c5",
+      "credentials": {
+        "slackApi": {
+          "id": "9NiyQ2S4LJI48iPm",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "General Inquiry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Service",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HR / Careers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e98557bb-1fab-4741-90b2-c9f8e18bcd5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9272721148ea09184b6bbb7ce6219dab088562dd450e2df8280d57c2e34c7d84"
+  },
+  "id": "6dhO8Q8C4emzftAa",
+  "tags": []
+}
